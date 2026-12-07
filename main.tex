@@ -1,0 +1,367 @@
+\documentclass[12pt,a4paper]{report}
+
+% -------------------- Pacotes --------------------
+\usepackage[utf8]{inputenc}     % acentuação
+\usepackage[T1]{fontenc}        % codificação da fonte
+\usepackage[brazilian]{babel}      % português do Brasil
+\usepackage{setspace}           % espaçamento
+\usepackage{geometry}           % margens
+\usepackage{helvet}             % Arial
+\renewcommand{\familydefault}{\sfdefault} % força uso do Arial/Helvetica
+\usepackage{titlesec}           % formatação dos títulos
+\usepackage{indentfirst}        % indenta primeiro parágrafo
+\usepackage[colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black]{hyperref}
+\usepackage[alf,abnt-emphasize=bf,abnt-repeated-author-omit=no]{abntex2cite}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xltabular}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% Configuração de estilo para o código/pseudocódigo
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Definição de cores modernas para o código Python
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.96}
+
+\lstdefinestyle{estilopython}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{gray!30},
+    % Tratamento de caracteres acentuados em português
+    literate=
+        {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+        {ã}{{\~a}}1 {õ}{{\~o}}1 {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1
+        {ç}{{\c{c}}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+        {Ú}{{\'U}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1 {Â}{{\^A}}1 {Ê}{{\^E}}1
+        {Ô}{{\^O}}1 {Ç}{{\c{C}}}1
+}
+
+\lstset{style=estilopython}
+
+\keepXColumns
+
+% -------------------- Configuração de margens --------------------
+\geometry{
+  a4paper,
+  top=3cm,
+  bottom=2cm,
+  left=3cm,
+  right=2cm
+}
+
+% -------------------- Espaçamento --------------------
+\onehalfspacing
+\setlength{\parskip}{1em} % espaço extra entre parágrafos
+\setlength{\parindent}{1.25cm} % recuo da 1ª linha do parágrafo (ABNT geralmente pede)
+
+% -------------------- Formatação dos títulos --------------------
+\titleformat{\chapter}[hang]{\bfseries\large}{\thechapter}{2ex}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+\titleformat{\section}[hang]{\bfseries\normalsize}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{1.5em}{1em}
+
+\titleformat{\subsection}[hang]{\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{1.5em}{1em}
+
+\setcounter{secnumdepth}{3}   % até subsubsection numerada
+\setcounter{tocdepth}{3}      % até subsubsection aparece no sumário
+
+% -------------------- Capa --------------------
+\begin{document}
+\begin{titlepage}
+    \centering
+    \large
+    \textbf{UNIVERSIDADE FEDERAL DO PARANÁ}\\[3cm]
+
+    \textbf{LUCAS GABRIEL ALVES MORIALDO}\\[3cm]
+
+    \textbf{Algoritmos em Grafos e Otimização}\\[2cm]
+
+    \textbf{Menor Superstring a partir de sequências de DNA}\\[3cm]
+
+    \vfill
+
+    \textbf{CURITIBA}\\
+    2026
+\end{titlepage}
+
+% -------------------- Estrutura do Trabalho --------------------
+\tableofcontents
+\newpage
+
+\chapter{Apresentação do problema}
+
+\section{Definição do Problema: Menor Superstring Comum}
+
+    Uma sequência de DNA é definida formalmente como uma cadeia sobre o alfabeto $\Sigma = \{\text{A}, \text{C}, \text{G}, \text{T}\}$. 
+
+    Dado um conjunto de $n$ fragmentos:
+    \[
+        F = \{s_1, s_2, \dots, s_n\}
+    \]
+    uma \textbf{superstring} de $F$ é definida como uma cadeia contígua $S$ que contém cada fragmento $s_i \in F$ como subcadeia (trecho contíguo).
+
+    A \textit{heurística da menor superstring} propõe como reconstrução biológica a superstring de comprimento mínimo para $F$, representando a explicação mais econômica e parcimoniosa dos dados obtidos por sequenciamento.
+
+\subsection{Exemplo Motivador}
+
+    Considere a sequência original $T = \text{TAGGCTTAGTTGCTTA}$ de $16$ bases, da qual foram extraídos quatro fragmentos ($F = \{s_1, s_2, s_3, s_4\}$):
+    \begin{align*}
+        s_1 &= \text{CTTAGT} \\
+        s_2 &= \text{TTGCTTA} \\
+        s_3 &= \text{TAGGCTT} \\
+        s_4 &= \text{AGTTGCT}
+    \end{align*}
+
+    A simples concatenação dos fragmentos $s_1 s_2 s_3 s_4$ gera uma superstring válida de comprimento $27$:
+    \[
+        \text{CTTAGT} + \text{TTGCTTA} + \text{TAGGCTT} + \text{AGTTGCT} = \text{CTTAGTTTGCTTATAGGCTTAGTTGCT}
+    \]
+    No entanto, ao explorar as sobreposições entre os prefixos e sufixos dos fragmentos, é possível reconstruir a sequência $T$ de apenas $16$ bases.
+
+\section{Modelagem do Problema em Teoria dos Grafos}
+    O problema pode ser formulado como um grafo direcionado completo ponderado $G = (V, E)$, onde:
+    \begin{itemize}
+        \item $v_0$ representa a cadeia vazia ($\varepsilon$);
+        \item $v_1, \dots, v_n$ representam os fragmentos $s_1, \dots, s_n$.
+    \end{itemize}
+
+\subsection{Função de Sobreposição}
+    A função de sobreposição $\text{ov}(s, t)$ é definida como o comprimento do maior \textbf{sufixo próprio} da cadeia $s$ que também é \textbf{prefixo} da cadeia $t$. Exemplos:
+    \begin{align*}
+        \text{ov}(\text{ACGTT}, \text{GTTCA}) &= 3 \quad (\text{sobreposição: } \text{GTT}) \\
+        \text{ov}(\text{GTTCA}, \text{ACGTT}) &= 1 \quad (\text{sobreposição: } \text{A})
+    \end{align*}
+
+\subsection{Definição dos Pesos dos Arcos}
+    Os pesos $w(v_i, v_j)$ das arestas direcionadas são definidos da seguinte maneira:
+    \begin{equation}
+        \begin{cases}
+            w(v_i, v_j) = |s_i| - \text{ov}(s_i, s_j), & \text{para } i, j \ge 1, \, i \ne j \\
+            w(v_0, v_j) = 0, & \text{para } j \ge 1 \\
+            w(v_i, v_0) = |s_i|, & \text{para } i \ge 1
+        \end{cases}
+    \end{equation}
+
+\section{Redução ao Problema do Caixeiro Viajante (TSP)}
+
+    A partir da modelagem acima, encontrar a menor superstring de $F$ é equivalente a resolver o \textbf{Problema do Caixeiro Viajante} (\textit{Traveling Salesperson Problem} - TSP) no grafo $G$:
+    \begin{enumerate}
+        \item O ciclo deve iniciar obrigatoriamente no vértice $v_0$.
+        \item Deve visitar cada vértice $v_1, \dots, v_n$ exatamente uma vez.
+        \item Deve retornar ao vértice inicial $v_0$, minimizando o custo total das arestas percorridas.
+    \end{enumerate}
+
+    O custo total do ciclo ótimo no TSP coincide com o número exato de bases da menor superstring.
+
+\chapter{Resolução do problema}
+
+\section{Utilização da Teoria dos Grafos e Implementação}
+    Para resolver o problema, foi utilizado um grafo direcionado completo $G$, ou seja, todos os vértices se conectam uns aos outros, o qual é representado por uma matriz de adjacência ponderada $W \in \mathbb{R}^{(n+1) \times (n+1)}$, onde cada elemento $W_{i, j} = w(v_i, v_j)$ armazena o custo de transição do vértice $v_i$ para o vértice $v_j$.
+    A linguagem escolhida foi Python pela facilidade de utilização das bibliotecas, todavia o grafo foi implementado em código com a seguinte estrutura:  
+
+    \begin{lstlisting}[language=Python, caption={Definição da classe Grafo e inicialização da matriz de adjacência}]
+class Grafo:
+    def __init__(self):
+        # Uma lista contendo todos os vértices do grafo
+        self.vertices = []
+        # A lista é inicializada com apenas um elemento, o qual seria o ponto de partida do Caixeiro Viajante
+        self.vertices.append("")
+        # O número de vértices no grafo 
+        self.tamanho = len(self.vertices)
+
+        # Lista vazia que será utilizada como matriz de adjacência ponderada para armazenar o custo de sobreposição de um vértice para outro
+        self.pesos = []
+
+    # Função para adicionar vértices ao grafo
+    def adicionarVertice(self, u: str):
+        # Verifica se o vértice desejado já não está presente no grafo
+        if (u not in self.vertices):
+            # Adiciona o vértice e aumenta o tamanho
+            self.vertices.append(u)
+            print(f"Vértice {u} adicionado")
+
+            self.tamanho += 1
+        else:
+            print(f"Vértice {u} já existe no grafo!!")
+
+    # Calculando o peso de cada aresta
+    # Não há uma lista contendo cada aresta do grafo, apenas a matriz de adjacência ponderada é suficiente para definir as arestas uma vez que se trata de um grafo direcionado completo
+    def inicializarMatrizPesos(self):
+        tamanho = self.tamanho
+
+        # Inicialização da matriz com custo 0 para todas as arestas
+        self.pesos = [[0] * tamanho for _ in range(tamanho)]
+
+        for i in range(1, tamanho):
+            self.pesos[i][0] = len(self.vertices[i])
+            for j in range(1, tamanho):
+                if (i != j):
+                    # O custo é o tamanho da sequência no vértice[i] menos a sobreposição entre vértice[i] e vértice[j]
+                    self.pesos[i][j] = len(self.vertices[i]) - calculaSobreposicao(self.vertices[i], self.vertices[j])
+\end{lstlisting}
+
+\section{Cálculo da sobreposição entre as sequências dos vértices}
+
+    A sobreposição é calculada a partir de duas sequências, onde é obtido o sufixo de uma e o prefixo de outra, verificando qual o tamanho da sobreposição entre as duas caso exista. Caso não haja sobreposição, então o valor retornado é apenas 0.
+
+    \begin{lstlisting}[language=Python, caption={Cálculo da Sobreposição}]
+def calculaSobreposicao(u: str, v: str) -> int:
+    # Por conta da especificação solicitar que o tamanho da sobreposição ov(s, t) é o comprimento do maior sufixo próprio de s, isso significa que o sufixo é qualquer pedaço do final da palavra, com exceção da palavra por inteiro
+    tamanho = min(len(u) - 1, len(v))
+
+    # Laço de repetição decrescente, partindo de i = tamanho e parando quando i = 0
+    for i in range(tamanho, 0, -1):
+        # As strings U e V vão sendo "fatiadas", onde substringU é o sufixo de U e substringV é o prefixo de V
+        substringU = u[-i:]
+        substringV = v[:i]
+
+        # Caso encontre a sobreposição, então retorna o tamanho I
+        if (substringU == substringV):
+            return i
+
+    # Caso percorra por todo o laço de repetição mas não encontre uma sobreposição possível, então retorna 0
+    return 0
+    \end{lstlisting}
+
+\section{Utilizando o algoritmo Branch \& Bound para resolver o problema do Caixeiro Viajante}
+    A determinação da menor superstring foi modelada como um problema do Caixeiro Viajante e solucionada por meio do algoritmo \textit{Branch and Bound} iterativo. Sendo o problema de classe NP-difícil, a busca por soluções exatas possui complexidade de pior caso da ordem de $\mathcal{O}(n!)$. No entanto, diferentemente da força bruta ingênua, o \textit{Branch and Bound} reduz drasticamente o espaço de busca prático por meio de podas inteligentes de rotas inviáveis ou subótimas. A estrutura algorítmica utilizada teve como referência o artigo \href{https://towardsdev.com/traveling-salesman-problem-branch-and-bound-solution-c042d1a2c36d}{Traveling Salesman Problem: Branch and Bound Solution}. O retorno do método \texttt{resolverCaixeiroViajanteIterativo} nos dá uma lista com o melhor caminho e seu custo, saindo e retornando ao ponto 0.
+    \begin{lstlisting}[language=Python, caption={Caixeiro Viajante utilizando Branch \& Bound}]
+    def resolverCaixeiroViajanteIterativo(self):
+        n = self.tamanho
+        melhorCaminho = None # Armazenando o melhor caminho encontrado até o momento
+        melhorCusto = float('inf') # Inicializado com valor infinito
+
+        # A stack se dá com os seguintes elementos: vértice atual, caminho, visitados, custo
+        stack = [(0, [0], {0}, 0)]
+
+        # Enquanto houver elementos na stack, ou seja, houver ramificações para serem exploradas, o laço continua
+        while stack:
+            verticeAtual, caminhoAtual, visitadosAtual, custoAtual = stack.pop()
+
+            # Caso base, onde todos os vértices já foram percorridos
+            if len(caminhoAtual) == n:
+                custoTotal = custoAtual + self.pesos[verticeAtual][0]
+                if (custoTotal < melhorCusto):
+                    melhorCusto = custoTotal
+                    melhorCaminho = caminhoAtual + [0]
+            else:
+                # Verifica todos os vértices não visitados
+                naoVisitados = set(range(1, n)) - visitadosAtual
+
+                for proximo in naoVisitados:
+                    custo = custoAtual + self.pesos[verticeAtual][proximo]
+
+                    # Caso o custo parcial já for maior ou igual ao melhor custo, então a opção é descartada
+                    if custo < melhorCusto:
+                        caminho = caminhoAtual + [proximo]
+                        visitados = visitadosAtual | {proximo}
+                        stack.append((proximo, caminho, visitados, custo))
+
+        # Retorna o melhor caminho encontrado e qual seu custo
+        return melhorCaminho, melhorCusto
+    \end{lstlisting}
+
+\section{Reconstrução da Superstring}
+    Após a execução do algoritmo Branch \& Bound para resolver o problema do Caixeiro Viajante, a lista \texttt{melhorCaminho} fornece a sequência ótima de visitação dos vértices, como $[0, 3, 1, 4, 2, 0]$ para o exemplo motivador. 
+    A concatenação da superstring se dá pela função \texttt{verificaSuperstring}, onde o primeiro fragmento da rota após sair do ponto zero ($s_{p_1}$) é inserido integralmente na cadeia de saída. Para cada fragmento subsequente $s_{p_{i+1}}$, a sobreposição do item com o fragmento anterior é calculada e concatena-se apenas o sufixo excedente, eliminando a redundância das bases já existentes.
+
+    \begin{lstlisting}[language=Python, caption={Verificação da superstring}]
+    # Obtém a superstring percorrendo os vértices do caminho ótimo
+    def verificaSuperstring(self, caminhoOtimo: list) -> str:
+        # O início da superstring é em i = 1, uma vez que o primeiro item dos vértices sempre será o ponto de início do Caixeiro Viajante
+        superstring = self.vertices[caminhoOtimo[1]]
+        # O final do range é len(caminhoOtimo) - 2 pois o último item do caminho ótimo TAMBÉM é o ponto de início do Caixeiro Viajante, uma vez que ele percorreu por todos os vértices e voltou ao ponto de início
+        for i in range(1, (len(caminhoOtimo) - 2)):
+            substringU = self.vertices[caminhoOtimo[i]]
+            # O tamanho da sobreposição é o tamanho da substring subtraído do peso da aresta
+            tamanho = len(substringU) - self.pesos[caminhoOtimo[i]][caminhoOtimo[i + 1]]
+            # O prefixo sobreposto é "fatiado"
+            substringV = self.vertices[caminhoOtimo[i + 1]][tamanho:]
+            # As substrings são concatenadas
+            superstring += substringV
+        return superstring
+    \end{lstlisting}
+
+\chapter{Resultados e Validação}
+    Para validar o funcionamento do algoritmo implementado, foram realizados testes com três conjuntos de dados, sendo eles:
+    \begin{itemize}
+        \item \textbf{Caso 1, exemplo do enunciado:} Quatro fragmentos extraídos da sequência de DNA com 16 bases;
+        \item \textbf{Caso 2, sem sobreposição:} Quatro fragmentos distintos sem sobreposição, testando o pior caso biológico;
+        \item \textbf{Caso 3, fragmentos aleatórios:} Cinco fragmentos de comprimentos variados, simulando um sequenciamento do tipo \textit{shotgun}.
+    \end{itemize}
+
+\section{Tabela Comparativa dos Resultados}
+    A tabela \ref{tab:comparativo} sintetiza os resultados obtidos pelo algoritmo utilizado para cada um dos cenários testados:
+
+    \begin{table}[H]
+        \centering
+        \small
+        \caption{Comparação dos resultados entre a concatenação ingênua e a menor superstring obtida pelo Problema do Caixeiro Viajante.}
+        \label{tab:comparativo}
+        \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Cenário de Teste} & \textbf{Fragmentos} & \textbf{Concatenação Ingênua} & \textbf{Superstring} & \textbf{Redução} \\ \midrule
+        1. Exemplo do Enunciado   & 4                   & 27 bases                      & \textbf{16 bases}          & $40{,}7\%$       \\
+        2. Sem Sobreposição       & 4                   & 12 bases                      & \textbf{12 bases}          & $0{,}0\%$        \\
+        3. Caso Aleatório         & 5                   & 33 bases                      & \textbf{15 bases}          & $54{,}5\%$ \\ \bottomrule
+        \end{tabular}
+    \end{table}
+
+\section{Análise Visual dos Grafos e Caminhos Ótimos}
+    As saídas gráficas demonstram a topologia do grafo direcionado completo e o ciclo hamiltoniano correspondente à solução ótima, com o caminho destacado em vermelho.
+
+    \subsection{Caso 1:}
+        A figura \ref{fig:grafo_exemplo} exibe o grafo para os fragmentos $s_1, \dots, s_4$, onde o ciclo ótimo encontrado foi $v_0 \to v_3 \to v_1 \to v_4 \to v_2 \to v_0$ e resultou no custo mínimo de 16 bases, reconstituindo com perfeição a sequência do exemplo.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.75\textwidth]{VisualizacaoCasoTesteExemplo.png}
+            \caption{Grafo de sobreposição e ciclo ótimo para o exemplo do enunciado.}
+            \label{fig:grafo_exemplo}
+        \end{figure}
+    \subsection{Caso 2:}
+        No caso 2, onde não há sobreposição de fragmentos pois não há bases nitrogenadas compartilhadas nas extremidades, todas as arestas direcionadas possuem peso 3, uma vez que esse é o tamanho integral de cada fragmento. O custo final totalizou 12 bases, confirmando que qualquer ordem de visitação gera uma superstring equivalente e de tamanho mínimo igual à soma das partes.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.75\textwidth]{VisualizacaoCasoSemSobreposicao.png}
+            \caption{Grafo de sobreposição e ciclo ótimo para os fragmentos sem sobreposição.}
+            \label{fig:grafo_sem_sobreposicao}
+        \end{figure}
+    \subsection{Caso 3:}
+        Utilizando cinco fragmentos aleatórios, o grafo completo possui 6 vértices, onde o ciclo ótimo $v_0 \to v_2 \to v_5 \to v_3 \to v_4 \to v_1 \to v_0$ encontrou sobreposições substanciais, as quais reduziram consideravelmente o tamanho da fita encontrada pela concatenação ingênua, que foi de 33 bases para apenas 15 bases nitrogenadas.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.75\textwidth]{VisualizacaoCasoTeste4.png}
+            \caption{Grafo de sobreposição e ciclo ótimo para os fragmentos aleatórios.}
+            \label{fig:grafo_fragmentos_aleatorios}
+        \end{figure}
+
+\chapter{Conclusão}
+    A existência da bioinformática nos possibilita conciliar duas áreas distintas, a biologia e a computação. O desenvolvimento deste trabalho permitiu demonstrar e entender a conexão direta entre a bioinformática e a teoria dos grafos, uma vez que a transformação do problema da superstring ao problema do caixeiro viajante nos dá uma demonstração matemática precisa e sólida para um problema tão grande quanto o sequenciamento de DNA. A aplicação do algoritmo Branch \& Bound de forma iterativa possibilitou a garantia da solução ótima, mitigando todos os ramos inviáveis e auxiliando no entendimento de como o crescimento da biologia digital é importantíssimo para novos avanços científicos.
+    
+\cleardoublepage
+
+\end{document}
